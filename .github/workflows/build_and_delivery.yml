@@ -21,5 +21,6 @@ jobs:
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
+          context: "{{defaultContext}}:backend"
           push: true
           tags: ${{ vars.DOCKERHUB_USERNAME }}/my-app:latest
