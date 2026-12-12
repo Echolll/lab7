@@ -18,7 +18,7 @@ async def get_user(user_id: int):
     q = select(User).where(User.id == user_id)
 
     with Database() as db:
-        user = db.execute(q).first()
+        user = db.scalars(q).first()
         if user is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
@@ -36,7 +36,7 @@ async def get_users():
 
     users = []
     with Database() as db:
-        for user in db.execute(q).all():
+        for user in db.scalars(q).all():
             users.append(UserInfo(
                 id=user.id,
                 name=user.name,
@@ -47,7 +47,7 @@ async def get_users():
     return users
 
 
-@router.post("/", status_code=status.HTTP_201_CREATED, response_model=int)
+@router.post("/", status_code=status.HTTP_200_OK, response_model=int)
 async def create_user(data: CreateUser):
     user = User()
     user.name = data.name
@@ -72,7 +72,7 @@ async def update_user(user_id: int, data: UpdateUser):
     q = select(User).where(User.id == user_id)
 
     with Database() as db:
-        user = db.execute(q).first()
+        user = db.scalars(q).first()
         if user is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
