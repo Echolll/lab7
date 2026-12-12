@@ -8,6 +8,27 @@ jobs:
   ci:
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DB_ADDR: localhost
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: test
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -21,6 +42,23 @@ jobs:
         run: |
           cd backend
           pip install -e . pytest httpx
+
+      - name: Initialize database
+        run: |
+          cd backend
+          python - <<'PY'
+          from user_backend.db.initdb import initdb
+          from user_backend.db import Database
+          from user_backend.models.user import User
+
+          initdb()
+
+          with Database() as db:
+              db.add_all([
+                  User(name="Ivan Ivanov", age=25, male=True),
+                  User(name="Petr Petrov", age=30, male=True)
+              ])
+          PY
 
       - name: Run tests
         run: |
